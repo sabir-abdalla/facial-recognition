@@ -1,25 +1,3 @@
-"""
-Retrain the Siamese network so it learns FACES instead of "webcam photo vs LFW photo".
-
-What is different from the tutorial:
-  1. Pairs are built from IDENTITIES. Same identity = 1, different identity = 0.
-     Identities: you, webcam strangers (data\\negative_webcam\\<person>\\), and LFW people (from the file names).
-  2. Negatives include webcam photos of other people, so "looks like my webcam" no longer means "match".
-  3. The first image of a pair is not always you (LFW and stranger pairs too).
-  4. Proper pooling (the tutorial's MaxPooling2D(64, ...) was a 64x64 window) and a Dropout layer.
-  5. Augmentation (flip, brightness, contrast) on training images only.
-  6. Validation uses people / frames the model has NOT trained on:
-       - your last 20% of photos (by time), held-out LFW people, a held-out webcam person (if you have 3+),
-         and the last 20% (by time) of loose stranger photos.
-  7. The best model (lowest validation loss) is saved as siamesemodel_v2.keras.
-
-Folder layout it expects (in the folder that holds this file):
-    data\\anchor\\*.jpg            your photos
-    data\\positive\\*.jpg          your photos
-    data\\negative\\*.jpg          LFW photos (file names like Firstname_Lastname_0001.jpg)
-    data\\negative_webcam\\<person>\\*.jpg   webcam photos of other people (one sub-folder per person)
-    data\\negative_webcam\\*.jpg            (optional) loose webcam photos of strangers
-"""
 import os
 import re
 import random
@@ -29,9 +7,7 @@ from tensorflow.keras.models import Model
 from tensorflow.keras.layers import Layer, Conv2D, Dense, MaxPooling2D, Input, Flatten, Dropout
 
 
-# ----------------------------------------------------------------------
-# SETTINGS
-# ----------------------------------------------------------------------
+# setting
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ANC_PATH = os.path.join(BASE_DIR, 'data', 'anchor')
 POS_PATH = os.path.join(BASE_DIR, 'data', 'positive')
@@ -45,28 +21,25 @@ PATIENCE = 4                         # stop if validation loss hasn't improved f
 SEED = 42
 
 # training pairs per epoch (new random pairs are drawn every epoch)
-N_ME_POS = 800        # you vs you
-N_CAM_POS = 200       # same webcam stranger vs same webcam stranger (needs one sub-folder per person)
-N_LFW_POS = 400       # same LFW person vs same LFW person
-N_ME_VS_CAM = 500     # you vs webcam stranger
-N_ME_VS_LFW = 300     # you vs LFW
-N_CAM_VS_LFW = 100    # webcam stranger vs LFW
-N_CAM_VS_CAM = 200    # different webcam strangers
-N_LFW_VS_LFW = 300    # different LFW people
+N_ME_POS = 800        
+N_CAM_POS = 200       
+N_LFW_POS = 400      
+N_ME_VS_CAM = 500    
+N_ME_VS_LFW = 300    
+N_CAM_VS_LFW = 100   
+N_CAM_VS_CAM = 200    
+N_LFW_VS_LFW = 300    
 
 # validation pairs (built once)
 V_ME_POS, V_CAM_POS, V_LFW_POS = 150, 40, 100
 V_CAM_VS_ME, V_LFW_VS_ME, V_LFW_VS_LFW = 150, 100, 40
 
-MIN_WEBCAM_STRANGER_IMAGES = 100     # below this the model would repeat the original problem
-ALLOW_FEW_WEBCAM_NEGATIVES = False   # set True only if you really want to train anyway
-
+MIN_WEBCAM_STRANGER_IMAGES = 100     
+ALLOW_FEW_WEBCAM_NEGATIVES = False   
 IMG_EXT = ('.jpg', '.jpeg', '.png')
 
 
-# ----------------------------------------------------------------------
-# FINDING IMAGES / IDENTITIES
-# ----------------------------------------------------------------------
+# finiding images/identites
 def images_directly_in(folder):
     if not os.path.isdir(folder):
         return []
@@ -75,7 +48,7 @@ def images_directly_in(folder):
 
 def load_me():
     imgs = images_directly_in(ANC_PATH) + images_directly_in(POS_PATH)
-    imgs.sort(key=os.path.getmtime)          # oldest first, so the LAST ones become validation
+    imgs.sort(key=os.path.getmtime)          
     return imgs
 
 
@@ -246,7 +219,6 @@ def make_dataset(pairs, training):
 
 
 # model
-
 class L1Dist(Layer):
 
     def __init__(self, **kwargs):
@@ -289,7 +261,6 @@ def make_siamese_model(embedding):
 
 
 # evaluation
-
 def evaluate(model, ds):
     preds, trues = [], []
     for a, b, y in ds:
@@ -304,7 +275,6 @@ def evaluate(model, ds):
 
 
 # main
-
 def main():
     random.seed(SEED)
     np.random.seed(SEED)
