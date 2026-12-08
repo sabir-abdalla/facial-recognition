@@ -1,14 +1,3 @@
-"""
-Collect webcam photos of OTHER people (the negatives the model was missing).
-
-Put this file in D:\\computer-projects\\facial-recognition\\ and run it once per person.
-Photos are saved to  data\\negative_webcam\\<person name>\\  using the same 250x250 crop as everything else.
-
-Keys (click the webcam window first):
-    n = save one photo
-    s = start / stop AUTO-SAVE (one photo every 0.3 s - slowly turn the head, change expression)
-    q = quit
-"""
 import os
 import time
 import uuid
