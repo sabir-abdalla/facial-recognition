@@ -1,4 +1,3 @@
-
 import os
 import glob
 import time
@@ -33,8 +32,7 @@ print('application_data folder:', APP_DATA_DIR)
 STRANGER_DIR = os.path.join(BASE_DIR, 'stranger_test')
 os.makedirs(STRANGER_DIR, exist_ok=True)
 
-# Live captures of YOU taken with the Kivy app (copy input_image.jpg here after each Verify click).
-# This is the honest test for you: the 'data/positive' group mostly contains photos the model trained on.
+# live captures of YOU taken with the Kivy app (copy input_image.jpg here after each Verify click).
 YOU_TEST_DIR = os.path.join(BASE_DIR, 'you_test')
 os.makedirs(YOU_TEST_DIR, exist_ok=True)
 
